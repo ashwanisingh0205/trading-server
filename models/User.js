@@ -30,8 +30,7 @@ const userSchema = new mongoose.Schema(
     },
     login_pin: {
       type: String,
-      minlength: 4,
-      maxlength: 4,
+     
     },
     phone_number: {
       type: String,
@@ -189,14 +188,14 @@ userSchema.methods.createAccessToken = function () {
   return jwt.sign(
     { userId: this._id, name: this.name },
     process.env.JWT_SECRET,
-    { expiresIn: process.env.ACCESS_TOKEN_EXPIRE }
+    { expiresIn: process.env.ACCESS_TOKEN_EXPIRY }
   );
 };
 userSchema.methods.createRefreshToken = function () {
   return jwt.sign(
     { userId: this._id, name: this.name },
     process.env.REFRESH_TOKEN_SECRET,
-    { expiresIn: process.env.REFRESH_TOKEN_EXPIRE }
+    { expiresIn: process.env.REFRESH_TOKEN_EXPIRY }
   );
 };
 

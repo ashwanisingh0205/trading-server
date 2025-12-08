@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
-import { MailSender } from "../services/mailSender";
+import { MailSender } from "../services/mailSender.js";
 
 
 export const otpSchema=new mongoose.Schema({
@@ -27,7 +27,7 @@ export const otpSchema=new mongoose.Schema({
 otpSchema.pre('save',async function(next){
     if(this.isNew){
         const salt=await bcrypt.genSalt(10);
-        await sendVerificationEmail(this.email,this.otp,this.otp_type);
+         await sendVerificationEmail(this.email,this.otp,this.otp_type).catch('error sending verification email');
         this.otp=await bcrypt.hash(this.otp,salt); 
     }
     next();

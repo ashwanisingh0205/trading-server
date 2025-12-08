@@ -1,4 +1,4 @@
-import User from "../../models/User";
+import User from "../../models/User.js";
 import { StatusCodes } from "http-status-codes";
 import {
   BadRequestError,
@@ -6,11 +6,11 @@ import {
   UnauthenticatedError,
 } from "../../errors/index.js";
 import jwt from "jsonwebtoken";
-import {Oauth2Client} from "google-auth-library";
+import {OAuth2Client} from "google-auth-library";
 import jwksClient from "jwks-rsa";
 
 
-const googleClient = new Oauth2Client(process.env.GOOGLE_CLIENT_ID);
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
 
 const jwksClientInstance = jwksClient({
     jwksUri: 'https://appleid.apple.com/auth/keys',

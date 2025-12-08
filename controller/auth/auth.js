@@ -1,7 +1,6 @@
 import User from "../../models/User.js";
 import { BadRequestError, NotFoundError, UnauthenticatedError } from "../../errors/index.js";
 import jwt from "jsonwebtoken";
-import bcrypt from "bcryptjs";
 import dotenv from "dotenv";
 import { StatusCodes } from "http-status-codes";
 
@@ -17,23 +16,54 @@ const register=async(req,res)=>{
         throw new BadRequestError("User already exists");
     }
     try {
-        const payload=jwt.verify(register_token,process.env.REGISTER_TOKEN_SECRET);
-        if(!payload){
-            throw new BadRequestError("Invalid register token");
+        // Verify register token first
+        const payload=jwt.verify(register_token,process.env.REGISTER_SECRET);
+        // Validate email matches token payload
+        if(payload.email !== email){
+            throw new BadRequestError("Email does not match register token");
         }
+        
+        // Create user
         const newUser=await User.create({email,password});
+        
+        // Generate tokens
         const accessToken=newUser.createAccessToken();
         const refreshToken=newUser.createRefreshToken();
-        res.status(StatusCodes.CREATED).json({message:"User created successfully",user:{email:newUser.email,userId:newUser._id},tokens:{access_token:accessToken,refresh_token:refreshToken}});
+        
+        res.status(StatusCodes.CREATED).json({
+            message:"User created successfully",
+            user:{email:newUser.email,userId:newUser._id},
+            tokens:{access_token:accessToken,refresh_token:refreshToken}
+        });
     } catch (error) {
-        console.log(error)
+        console.error('Register error:', error);
+        
+        // Handle JWT errors
         if(error.name === 'JsonWebTokenError'){
             throw new BadRequestError("Invalid register token");
         }
         if(error.name === 'TokenExpiredError'){
             throw new BadRequestError("Register token has expired");
         }
-        throw new BadRequestError("Failed to register user");
+        
+        // Handle MongoDB duplicate key errors
+        if(error.code === 11000){
+            throw new BadRequestError("User already exists");
+        }
+        
+        // Handle validation errors from User.create
+        if(error.name === 'ValidationError'){
+            const errorMessage = Object.values(error.errors).map(err => err.message).join(', ');
+            throw new BadRequestError(errorMessage);
+        }
+        
+        // Re-throw our custom errors
+        if(error instanceof BadRequestError || error instanceof UnauthenticatedError || error instanceof NotFoundError){
+            throw error;
+        }
+        
+        // For any other unexpected errors, throw a more specific message
+        throw new BadRequestError(`Failed to register user: ${error.message || 'Unknown error'}`);
     }
 } 
 const login=async(req,res)=>{
@@ -48,8 +78,9 @@ const login=async(req,res)=>{
     const isMatch=await user.comparePassword(password);
     if(!isMatch){
         let message;
-        if(user.blocked_until_password && user.blocked_until_password > new Date()){
-            const remaining=Math.ceil((user.blocked_until_password - new Date())/(60*1000));
+        const now = Date.now();
+        if(user.blocked_until_password && user.blocked_until_password.getTime() > now){
+            const remaining=Math.ceil((user.blocked_until_password.getTime() - now)/(60*1000));
             message=`Account is blocked, try again after ${remaining} minutes`;
         }
         else{
@@ -84,9 +115,9 @@ const generateRefreshToken=async(token,refresh_secret,refresh_expiry,access_secr
         if(!user){
             throw new UnauthenticatedError("User not found");
         }
-        const access_token=jwt.sign({userId:payload.userId},access_secret,{expiresIn:access_expiry});
+        const accessToken=jwt.sign({userId:payload.userId},access_secret,{expiresIn:access_expiry});
         const newRefreshToken=jwt.sign({userId:payload.userId},refresh_secret,{expiresIn:refresh_expiry});
-        return {access_token,newRefreshToken};
+        return {accessToken,newRefreshToken};
     } catch (error) {
         console.log(error);
         throw new UnauthenticatedError("Invalid refresh token");

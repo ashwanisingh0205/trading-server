@@ -1,0 +1,110 @@
+const patient_list = async (req, res) => {
+  const now = new Date();
+  
+  return res.status(200).json([
+    {
+      id: 'MRN-001239',
+      date: new Date(now.getTime() - 0 * 24 * 60 * 60 * 1000).toISOString(),
+      initials: 'LT',
+      name: 'Lisa Thompson',
+      age: 29,
+      gender: 'Female',
+      mrn: 'MRN-001239',
+      room: '306-B',
+      ward: 'Surgical Ward',
+      diagnosis: 'Appendectomy',
+      doctor: 'Dr. Robert Lee',
+      status: 'Stable',
+      statusColor: '#3b82f6',
+      statusBgColor: '#dbeafe',
+      days: 0
+    },
+    {
+      id: 'MRN-001237',
+      date: new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+      initials: 'SJ',
+      name: 'Sarah Johnson',
+      age: 41,
+      gender: 'Female',
+      mrn: 'MRN-001237',
+      room: '304-C',
+      ward: 'General Ward',
+      diagnosis: 'Diabetes Management',
+      doctor: 'Dr. Robert Lee',
+      status: 'Stable',
+      statusColor: '#3b82f6',
+      statusBgColor: '#dbeafe',
+      days: 1
+    },
+    {
+      id: 'MRN-001235',
+      date: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+      initials: 'ER',
+      name: 'Emily Roberts',
+      age: 32,
+      gender: 'Female',
+      mrn: 'MRN-001235',
+      room: '302-B',
+      ward: 'Surgical Ward',
+      diagnosis: 'Post-operative Care',
+      doctor: 'Dr. James Wilson',
+      status: 'Observation',
+      statusColor: '#f97316',
+      statusBgColor: '#fed7aa',
+      days: 2
+    },
+    {
+      id: 'MRN-001234',
+      date: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+      initials: 'JA',
+      name: 'John Anderson',
+      age: 45,
+      gender: 'Male',
+      mrn: 'MRN-001234',
+      room: '301-A',
+      ward: 'General Ward',
+      diagnosis: 'Pneumonia',
+      doctor: 'Dr. Sarah Mitchell',
+      status: 'Stable',
+      statusColor: '#3b82f6',
+      statusBgColor: '#dbeafe',
+      days: 3
+    },
+    {
+      id: 'MRN-001236',
+      date: new Date(now.getTime() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+      initials: 'MC',
+      name: 'Michael Chen',
+      age: 58,
+      gender: 'Male',
+      mrn: 'MRN-001236',
+      room: 'ICU-03',
+      ward: 'ICU',
+      diagnosis: 'Cardiac Arrhythmia',
+      doctor: 'Dr. Sarah Mitchell',
+      status: 'Critical',
+      statusColor: '#ef4444',
+      statusBgColor: '#fee2e2',
+      days: 4
+    },
+    {
+      id: 'MRN-001238',
+      date: new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000).toISOString(),
+      initials: 'DM',
+      name: 'David Martinez',
+      age: 67,
+      gender: 'Male',
+      mrn: 'MRN-001238',
+      room: '305-A',
+      ward: 'Neuro Ward',
+      diagnosis: 'Stroke Recovery',
+      doctor: 'Dr. James Wilson',
+      status: 'Observation',
+      statusColor: '#f97316',
+      statusBgColor: '#fed7aa',
+      days: 5
+    }
+  ]);
+};
+export default patient_list;
+
